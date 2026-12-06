@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Michał Wcisło · Release Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an engineer's own production dashboard — calm, factual, a little playful
+   IDEA: the career as a CI/CD pipeline and a running event-driven system: health endpoint, release notes, architecture map
+   PICTURE: the career pipeline band (green finished stages, amber "next" stage) and the architecture map with skills as services on an event bus
+   COLOUR and TYPE: graphite ground, terminal green as signal, amber for pending; IBM Plex Mono for structure, IBM Plex Sans for reading
+   LAYOUT: 1160px column; hero text + health card, full-width pipeline, map with detail panel, release notes, badges, terminal contact */
+:root{color-scheme:dark;--bg:#0e1013;--p:#15181c;--p2:#1b1f24;--line:#272c33;--ink:#ecefe9;--mute:#a1a8ae;--g:#4ade80;--g2:#1f5f3a;--a:#fbbf24}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;overflow-wrap:anywhere;background-image:radial-gradient(rgba(74,222,128,.07) 1px,transparent 1px);background-size:24px 24px}
+h1,h2,h3,.m{font-family:"IBM Plex Mono",ui-monospace,monospace}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+a{color:var(--g)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+.path{font:500 14px "IBM Plex Mono",monospace;color:var(--mute)}.path b{color:var(--g);font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{background:rgba(14,16,19,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:10}
+.nav .wrap{display:flex;align-items:center;gap:8px 22px;padding-block:14px;overflow-x:auto}
+.prompt{flex:none;font:600 15px "IBM Plex Mono",monospace}.prompt b{color:var(--g);font-weight:600}
+.links{display:flex;gap:4px 18px;margin-left:auto}
+.links a{flex:none;font:14px "IBM Plex Mono",monospace;color:var(--mute);text-decoration:none;padding:6px 2px;border-bottom:2px solid transparent}
+.links a:hover,.links a.on{color:var(--ink);border-color:var(--g)}
+@media(min-width:900px){.nav{position:sticky;top:0}}
+</style>
+<nav class="nav"><div class="wrap">
+ <span class="prompt"><b>michal@prod</b>:~$</span>
+ <div class="links" id="links"><a href="#top">/about</a><a href="#map">/architecture</a><a href="#releases">/releases</a><a href="#certifications">/certs</a><a href="#training">/training</a><a href="#contact">/contact</a></div>
+</div></nav>
+
+<style>
+.sec{padding:clamp(28px,3.5vw,48px) 0}
+.sec h2{font-size:clamp(28px,4.2vw,44px);margin:6px 0 8px}
+.sub{color:var(--mute);margin:0 0 20px;max-width:62ch}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(42px,7vw,80px);letter-spacing:-.02em;margin:14px 0 16px;font-weight:600}
+.who{display:flex;align-items:center;gap:clamp(16px,2vw,24px);margin:14px 0 16px}
+.who h1{margin:0!important}
+.ava{flex:none;height:calc(2.2 * clamp(42px,7vw,80px));width:auto;aspect-ratio:3/4;object-fit:cover;object-position:center top;border-radius:14px;border:2px solid var(--g);box-shadow:0 0 0 4px rgba(74,222,128,.12)}
+.role{font:500 clamp(16px,1.9vw,19px)/1.45 "IBM Plex Mono",monospace;margin:0 0 16px}
+.role span{color:var(--g)}
+.lead{color:#cfd4cf;margin:0;max-width:62ch}
+.hc{background:var(--p);border:1px solid var(--line);border-radius:10px;overflow:hidden;font:clamp(11.5px,.92vw,13px)/1.7 "IBM Plex Mono",monospace}
+@media(max-width:600px){.hc{font-size:10.5px!important}}
+.hc header{display:flex;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--p2)}
+.hc header b{color:var(--g);font-weight:500}
+.hc pre{margin:0;padding:16px;white-space:pre;overflow-x:auto;color:#cfd4cf}
+.hc .k{color:#93c5fd}.hc .s{color:var(--g)}.hc .n{color:var(--a)}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+</style>
+<section class="sec" id="top"><div class="wrap">
+ <div class="hero">
+  <div>
+   <span class="path">~/<b>about</b></span>
+   <div class="who"><img class="ava" src="foto-michal-wcislo-2024.jpg" alt="Michał Wcisło" width="216" height="288"><h1>Michał Wcisło</h1></div>
+   <p class="role"><span>Senior Software Engineer</span></p>
+   <p class="lead">14+ years in C#/.NET and, since 2024, TypeScript/NestJS in production. I design event-driven systems on Azure for enterprise clients in fintech, FMCG and AgTech, and defend the decisions in architecture reviews. I work AI-first and I'm heading toward lead and architect roles.</p>
+  </div>
+  <div class="hc rv" aria-label="Health check">
+   <header><span>GET /health</span><b>200 OK</b></header>
+<pre>{
+  <span class="k">"status"</span>: <span class="s">"open-to-work"</span>,
+  <span class="k">"stack"</span>: {
+    <span class="k">"dotnet"</span>: [<span class="s">"C#"</span>, <span class="s">".NET 10"</span>, <span class="s">"ASP.NET Core"</span>, <span class="s">"EF Core"</span>],
+    <span class="k">"nodeJS"</span>: [<span class="s">"TypeScript"</span>, <span class="s">"Node.js"</span>, <span class="s">"NestJS"</span>],
+    <span class="k">"data"</span>: [<span class="s">"SQL Server"</span>, <span class="s">"Redis"</span>],
+    <span class="k">"messaging"</span>: [<span class="s">"Service Bus"</span>, <span class="s">"Event Hubs"</span>, <span class="s">"RabbitMQ"</span>],
+    <span class="k">"cloud"</span>: [<span class="s">"Azure"</span>, <span class="s">"AKS"</span>, <span class="s">"Docker"</span>],
+    <span class="k">"frontend"</span>: [<span class="s">"Angular"</span>, <span class="s">"RxJS"</span>, <span class="s">"NgRx"</span>],
+    <span class="k">"ai"</span>: [<span class="s">"LLM evals"</span>, <span class="s">"Claude Code"</span>, <span class="s">"Copilot"</span>]
+  },
+  <span class="k">"experience_years"</span>: <span class="n">14</span>,
+  <span class="k">"interviews_run"</span>: <span class="s">"30+"</span>,
+  <span class="k">"certifications"</span>: <span class="n">8</span>,
+  <span class="k">"location"</span>: <span class="s">"Łódź Voivodeship, PL"</span>,
+  <span class="k">"mode"</span>: [<span class="s">"remote"</span>, <span class="s">"hybrid"</span>]
+}</pre>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.pipe{background:var(--p);border-block:1px solid var(--line);padding:22px 0 26px}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;font:14px "IBM Plex Mono",monospace;color:var(--mute);margin-bottom:22px}
+.pw{position:relative;padding-top:70px}
+.brsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.brsvg path{fill:none;stroke:var(--a);stroke-width:2;stroke-dasharray:5 4}
+.brlab{position:absolute;top:0;font:500 13px "IBM Plex Mono",monospace;color:var(--a);white-space:nowrap;transform:translateX(-50%)}
+@media(max-width:760px){.pw{padding-top:0}.brsvg,.brlab{display:none}}
+.ph b{color:var(--ink);font-weight:500}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;list-style:none;margin:0;padding:0}
+.st{position:relative;padding-right:18px}
+.st::after{content:"";position:absolute;top:15px;left:34px;right:0;height:2px;background:var(--line)}
+.st:last-child::after{display:none}
+.st .dot{position:relative;z-index:1;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);background:var(--bg);font:600 14px "IBM Plex Mono",monospace;color:var(--mute);transition:all .4s}
+.st b{display:block;font:500 15px/1.35 "IBM Plex Mono",monospace;margin-top:10px}
+.st span{display:block;font-size:14px;color:var(--mute)}
+.st small{font:13px "IBM Plex Mono",monospace;color:var(--mute)}
+.lit .st.ok .dot{border-color:var(--g);background:var(--g);color:#06260f}
+.lit .st.ok::after{background:var(--g);transition:background .4s}
+.st.ok .dot,.st.ok::after{transition-delay:calc(var(--i)*.35s)}
+.st.next .dot{border-color:var(--a);color:var(--a);border-style:dashed}
+.lit .st.next .dot{animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){.stages{grid-template-columns:1fr;gap:14px}.st{display:grid;grid-template-columns:32px 1fr;column-gap:14px;padding:0}.st b{margin-top:2px}.st b,.st span,.st small{grid-column:2}.st .dot{grid-column:1!important;grid-row:1/span 3}.st::after{top:34px;left:15px;right:auto;width:2px;height:calc(100% - 20px)}}
+</style>
+<div class="pipe" aria-label="Career pipeline">
+ <div class="wrap">
+  <div class="ph"><span>pipeline <b>career</b> · branch <b>main</b></span><span>4 stages passed · 1 feature branch · 1 queued</span></div>
+  <div class="pw" id="pw"><svg class="brsvg" id="brsvg" aria-hidden="true"></svg><span class="brlab" id="brlab">⎇ feature/talentsync</span>
+  <ol class="stages" id="stages"></ol></div>
+ </div>
+</div>
+
+<style>
+.arch{background:var(--p);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.6vw,28px)}
+.svcs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){.svc{padding:10px!important}.svc b{font-size:13.5px!important}.svc small{display:none!important}}
+@media(max-width:900px){.svcs{grid-template-columns:repeat(3,minmax(0,1fr))}.svcs .svc small{display:block!important}.top .svc:nth-child(-n+3)::after,.bot .svc:nth-child(n+4)::after{height:12px}}
+.svc{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:block;padding:12px 12px;min-height:64px;background:var(--p2);border:1px solid var(--line);border-radius:8px;transition:border-color .2s,transform .2s}
+.svc small{display:block;font:12px "IBM Plex Mono",monospace;color:var(--mute)}
+.svc b{display:block;font:500 15px/1.3 "IBM Plex Mono",monospace;margin-top:2px}
+.svc::after{content:"";position:absolute;left:50%;width:2px;height:23px;margin-left:-1px;background:#3d4650}
+.top .svc::after{top:100%}.bot .svc::after{bottom:100%}
+.svc:hover{transform:translateY(-2px)}
+.svc.on{border-color:var(--g);box-shadow:0 0 0 3px rgba(74,222,128,.12)}
+.svc.on::after{background:linear-gradient(var(--g),var(--g)) ,var(--line);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.svc:focus-visible{outline:2px solid var(--g);outline-offset:3px}
+.bus{margin:22px 0;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:12px;font:500 13px "IBM Plex Mono",monospace;letter-spacing:.12em;color:var(--g);background:repeating-linear-gradient(90deg,rgba(74,222,128,.16) 0 18px,rgba(74,222,128,.05) 18px 36px);background-size:72px 100%;border:1px solid var(--g2);animation:move 2.4s linear infinite}
+@keyframes move{to{background-position:72px 0}}
+.det{margin-top:22px;padding-top:20px;border-top:1px dashed var(--line)}
+.det h3{font-size:19px;font-weight:500;margin-bottom:14px}.det h3 span{color:var(--g)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.it{padding:12px 14px;border-left:3px solid var(--g);background:rgba(74,222,128,.05);border-radius:0 8px 8px 0;animation:fade .35s both;animation-delay:calc(var(--i)*50ms)}
+.it b{display:block;font:500 15px/1.35 "IBM Plex Mono",monospace}
+.it em{font:normal 12px "IBM Plex Mono",monospace;color:var(--a)}
+.it span{display:block;font-size:14.5px;color:var(--mute)}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+@media(max-width:760px){.svcs{grid-template-columns:repeat(2,minmax(0,1fr))}.svc::after{display:none}.bus{margin:14px 0}}
+</style>
+<section class="sec" id="map"><div class="wrap">
+ <span class="path">~/<b>architecture</b></span>
+ <h2>Skills as a running system</h2>
+ <p class="sub">Each service is a skill area wired to the event bus. Select one to inspect what runs inside and where it ran in production.</p>
+ <div class="arch rv">
+  <div class="svcs top" id="top4"></div>
+  <div class="bus" aria-hidden="true">EVENT BUS · SERVICE BUS / EVENT HUBS / RABBITMQ</div>
+  <div class="svcs bot" id="bot4"></div>
+  <div class="det" id="det" aria-live="polite"></div>
+ </div>
+</div></section>
+
+<style>
+.rel{display:flex;flex-direction:column;gap:16px}
+.job{background:var(--p);border:1px solid var(--line);border-radius:10px;padding:clamp(18px,2.4vw,26px)}
+.jh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:6px}
+.tag{flex:none;white-space:nowrap;font:500 12.5px "IBM Plex Mono",monospace;padding:3px 9px;border-radius:4px;border:1px solid var(--g2);color:var(--g)}
+.tag.cur{background:var(--g);color:#06260f;border-color:var(--g)}
+.tag.sb{border-color:#5b4a17;color:var(--a)}
+.when{font:13.5px "IBM Plex Mono",monospace;color:var(--mute);margin-left:auto;white-space:nowrap}
+.job h3{font-size:clamp(19px,2.2vw,22px);font-weight:500}
+.co{margin:4px 0 12px;color:#cfd4cf}
+.job ul{margin:0;padding:0;list-style:none}
+.job li{position:relative;padding-left:20px;margin:6px 0;color:#cfd4cf}
+.job li::before{content:"+";position:absolute;left:0;color:var(--g);font-family:"IBM Plex Mono",monospace}
+.stack{margin:14px 0 0;font:13.5px "IBM Plex Mono",monospace;color:var(--mute)}
+</style>
+<section class="sec" id="releases"><div class="wrap">
+ <span class="path">~/<b>releases</b></span>
+ <h2>Release notes</h2>
+ <p class="sub">What shipped in each role, newest first.</p>
+ <div class="rel" id="rel"></div>
+</div></section>
+
+<style>
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.b{display:flex;gap:12px;align-items:center;padding:14px 16px;background:var(--p);border:1px solid var(--line);border-radius:8px}
+.b svg{flex:none;width:26px;height:26px}
+.b small{display:block;font:12px "IBM Plex Mono",monospace;color:var(--g)}
+.b strong{font:500 15px/1.35 "IBM Plex Mono",monospace}
+.b.top{border-color:var(--g);box-shadow:0 0 0 3px rgba(74,222,128,.1)}
+.b.wip{border-style:dashed;border-color:#5b4a17}.b.wip small{color:var(--a)}
+.bh{font:500 14px "IBM Plex Mono",monospace;color:var(--mute);margin:32px 0 12px}
+</style>
+<section class="sec" id="certifications"><div class="wrap">
+ <span class="path">~/<b>certifications</b></span>
+ <h2>Certifications</h2>
+ <p class="sub">Microsoft and AWS certifications.</p>
+ <div class="bdg rv" id="certs"></div>
+</div></section>
+
+<section class="sec" id="training"><div class="wrap">
+ <span class="path">~/<b>training</b></span>
+ <h2>Training &amp; education</h2>
+ <p class="sub">Architecture courses, university and languages.</p>
+ <div class="bdg rv" id="train"></div>
+</div></section>
+
+<style>
+.term{background:#090a0c;border:1px solid var(--line);border-radius:10px;max-width:760px;padding:clamp(18px,3vw,28px);font:15px/1.9 "IBM Plex Mono",monospace}
+.term p{margin:0}
+.term .c{color:var(--g)}
+.term .o{color:var(--mute);padding-left:18px}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{min-height:46px;padding:0 20px;display:inline-flex;align-items:center;border-radius:6px;border:1px solid var(--g);background:var(--g);color:#06260f;font:600 14px "IBM Plex Mono",monospace;cursor:pointer;text-decoration:none}
+.btn.o{background:none;color:var(--ink);border-color:var(--line)}
+.btn:focus-visible{outline:2px solid var(--g);outline-offset:3px}
+.caret{display:inline-block;width:9px;height:1.1em;background:var(--g);vertical-align:-3px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+footer{padding:28px 0 40px;color:#6c737a;font-size:13px;border-top:1px solid var(--line)}
+.js .rv{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .rv.shown{opacity:1;transform:none}
+</style>
+<section class="sec" id="contact"><div class="wrap">
+ <span class="path">~/<b>contact</b></span>
+ <h2>Let's talk</h2>
+ <p class="sub">Open to senior, lead and architect roles. Remote or hybrid (Łódź Voivodeship).</p>
+ <div class="term rv">
+  <p><span class="c">$</span> cat contact.txt</p>
+  <p class="o">email&nbsp;&nbsp;&nbsp;&nbsp;wcislom@gmail.com</p>
+  <p class="o">linkedin <a href="https://www.linkedin.com/in/programistamichalwcislo">in/programistamichalwcislo</a></p>
+  <p class="o">github&nbsp;&nbsp;&nbsp;<a href="https://github.com/wcislom">github.com/wcislom</a></p>
+  <p><span class="c">$</span> <span class="caret"></span></p>
+  <div class="act">
+   <button class="btn" id="copy" type="button">Copy email</button>
+   <a class="btn o" href="https://www.linkedin.com/in/programistamichalwcislo">Message on LinkedIn</a>
+  </div>
+ </div>
+</div></section>
+<footer><div class="wrap">© 2026 Michał Wcisło. I consent to the processing of my personal data for recruitment purposes.</div></footer>
+
+<script>
+{
+document.documentElement.classList.add('js');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// career pipeline
+const S=[['ok','2012','Comarch','.NET · EDI & MDM'],['ok','2015','Fintech','consumer lending · UK, FI'],['ok','2019','AgTech','DDD/CQRS on Azure · Angular'],['ok','2024','Accenture','NestJS · Kubernetes · FMCG'],['next','next','Your team?','next release · queued']];
+$('stages').innerHTML=S.map(([k,y,t,d],i)=>`<li class="st ${k}" style="--i:${i}"><span class="dot">${k==='ok'?'✓':'›'}</span><small>${esc(y)}</small><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('');
+requestAnimationFrame(()=>setTimeout(()=>document.querySelector('.pipe').classList.add('lit'),reduce?0:300));
+const drawBranch=()=>{const pw=$('pw'),sv=$('brsvg'),lab=$('brlab');if(innerWidth<=760){sv.innerHTML='';return}
+ const r=pw.getBoundingClientRect(),d=[...document.querySelectorAll('.st .dot')].map(e=>{const q=e.getBoundingClientRect();return [q.left-r.left+q.width/2,q.top-r.top+q.height/2]});
+ const [x4,y]=d[3],[x5]=d[4],a=x4+26,b=x5-26,top=y-38,mx=(a+b)/2;
+ sv.innerHTML=`<path d="M${a} ${y}C${a+18} ${y} ${a+14} ${top} ${a+34} ${top}L${b-34} ${top}C${b-14} ${top} ${b-18} ${y} ${b} ${y}"/><circle cx="${mx}" cy="${top}" r="5" fill="var(--bg)" stroke="var(--a)" stroke-width="2"/>`;
+ lab.style.left=mx+'px';lab.style.top=(top-28)+'px'};
+const bro=new ResizeObserver(drawBranch);bro.observe($('pw'));drawBranch();
+
+// architecture map
+const A=[
+ ['svc-architecture','Architecture',[['System design · microservices','production','8-service Azure system; AgTech platform'],['DDD · CQRS · Clean Architecture','production','AgTech microservices, calc engine'],['Event-driven integration','production','Service Bus events, outbox, idempotent consumers'],['ADRs · design reviews','production','defended the calc-engine design; 12 ADRs in TalentSync']]],
+ ['svc-dotnet','.NET',[['C# / .NET 10','12 years','all .NET roles since 2012'],['ASP.NET Core (REST)','production','APIs, versioning, DI, async/await'],['EF Core · Dapper','production','migrations, hot-path SQL'],['Code generation tools','production','~30% less boilerplate at Sii']]],
+ ['svc-node','Node.js / TS',[['TypeScript','since 2019','Angular, then backend services'],['Node.js · NestJS','since 2024','calc engine, import pipeline, identity service'],['Horizontal scaling','production','~5,000 products in ~40 s on Kubernetes pods'],['Excel import pipeline','production','6 related sheets, ~2,000 records/min']]],
+ ['svc-ai','AI & LLM',[['Prompt evals','portfolio','versioned prompts evaluated offline'],['Prompt shield · guardrails','portfolio','injection tests, PII masking, output validation'],['Microsoft.Extensions.AI','portfolio','provider-agnostic IChatClient, Anthropic Claude'],['Agentic workflows','daily','Copilot story → plan → code → AI review; Claude Code']]],
+ ['svc-leadership','Leadership',[['Technical hiring','30+ interviews','defined hiring criteria'],['Mentoring · code review','ongoing','incl. AI-generated code'],['Requirements analysis','production','lending features from PO requirements'],['Scrum','ongoing','refinement, sprint planning']]],
+ ['svc-messaging','Messaging',[['Azure Service Bus','production','events from import pipeline and services'],['Azure Event Hubs','portfolio','partitioned by candidate ID'],['RabbitMQ','production','NestJS ramp-up project'],['Outbox · idempotency','portfolio','delivery guarantees in TalentSync']]],
+ ['svc-cloud','Cloud & DevOps',[['Azure App Service · AKS','production','zero-downtime slot swaps across 10 apps'],['Kubernetes · Helm','production','scaled calc-engine pods; Helm hooks'],['Azure DevOps · GitHub Actions','production','CI/CD with integration and E2E tests'],['Docker','production','containerised services']]],
+ ['svc-data','Data',[['SQL Server · Azure SQL','production','~50% faster data-heavy features'],['Query tuning · data modeling','production','execution plans, indexing, rewrites'],['Redis','production','caching']]],
+ ['svc-observability','Observability',[['OpenTelemetry','production','end-to-end tracing'],['App Insights · Azure Monitor','production','alerts, dashboards, production diagnostics'],['Serilog','production','structured logging'],['Polly · rate limiting','production','retries, circuit breaker, 429 handling']]],
+ ['svc-security','Security',[['OAuth 2.0 · JWT · SSO','production','Ping Identity integration'],['Managed identities','production','no stored secrets'],['PII masking','portfolio','before any LLM call']]],
+ ['svc-testing','Testing',[['xUnit · NUnit · NSubstitute','production','.NET unit and integration tests'],['Jest','production','NestJS services'],['Testcontainers','portfolio','real dependencies in CI'],['Artillery · SonarQube','production','load tests, quality gates']]],
+ ['svc-frontend','Frontend',[['Angular','production','Signals, RxJS, NgRx'],['Data-heavy UIs','production','forms and tables, AgTech'],['HTML5 · CSS3','production','end-to-end feature ownership']]]
+];
+let sel=0;
+const btn=(x,i)=>`<button class="svc" type="button" data-i="${i}" aria-pressed="false"><small>${esc(x[0])}</small><b>${esc(x[1])}</b></button>`;
+$('top4').innerHTML=A.slice(0,6).map((x,i)=>btn(x,i)).join('');
+$('bot4').innerHTML=A.slice(6).map((x,i)=>btn(x,i+6)).join('');
+const svcs=[...document.querySelectorAll('.svc')];
+const show=()=>{svcs.forEach((b,i)=>{b.classList.toggle('on',i===sel);b.setAttribute('aria-pressed',i===sel)});
+ const [id,n,its]=A[sel];
+ $('det').innerHTML=`<h3><span>${esc(id)}</span> · ${esc(n)}</h3><div class="items">${its.map(([a,t,d],i)=>`<div class="it" style="--i:${i}"><em>${esc(t)}</em><b>${esc(a)}</b><span>${esc(d)}</span></div>`).join('')}</div>`};
+svcs.forEach(b=>b.addEventListener('click',()=>{sel=+b.dataset.i;show()}));show();
+
+// release notes
+const R=[
+ {tag:'v4 · current',cls:'cur',t:'Senior Software Developer',co:'Accenture Poland · client: global FMCG company',w:'03/2024 – now',p:[
+  'Designed a distributed calculation engine: a horizontally scaled TypeScript/NestJS microservice (Clean Architecture) on Kubernetes, one of 8 in an Azure-based system; documented key decisions and defended the design in a review with the solution architect.',
+  'The engine values ~5,000 products in ~40 seconds against a 1-minute SLA by parallelizing across pods, driven by a hand-rolled process manager with built-in error handling.',
+  'Built a Node.js import pipeline for pricing models (Excel, 6 related sheets) publishing events via Azure Service Bus; ~2,000 records per minute on one node.',
+  'Built an identity microservice integrated with Ping Identity SSO (OAuth 2.0/JWT); managed identities everywhere, no stored secrets.',
+  'Defined hiring criteria, ran technical interviews and mentored less experienced developers; reviewed AI-generated code in the team’s agentic Copilot workflow.'],
+  s:'TypeScript · NestJS · Kubernetes · Service Bus · Azure SQL · RabbitMQ'},
+ {tag:'v3',t:'Senior Software Developer',co:'Sii Polska · client: US AgTech company',w:'01/2019 – 02/2024',p:[
+  'Owned features end to end, from DDD/CQRS microservices on Azure Service Bus to Angular UI (RxJS, NgRx).',
+  'Cut response times of slow, data-intensive features by ~50% via execution plans, indexing and query rewrites.',
+  'Coordinated zero-downtime releases of 10 applications to Azure App Service with deployment slot swaps; monitored with OpenTelemetry and App Insights.',
+  'Built internal code-generation tools that cut manual boilerplate work by ~30%.',
+  'Mentored developers across the team through pairing and code review.'],
+  s:'C# · .NET · Angular · Service Bus · SQL Server · OpenTelemetry'},
+ {tag:'v2',t:'Senior Software Developer',co:'Sii Polska · clients: UK and Finnish fintech (consumer lending)',w:'06/2015 – 12/2018',p:[
+  'Built core lending features: installment schedules, repayment tracking, credit-risk integration and automated dunning.',
+  'Owned production stability through root-cause analysis and timely security patching; implemented CI/CD and designed database structures.'],
+  s:'C# · .NET · SQL Server · CI/CD'},
+ {tag:'v1',t:'.NET Developer',co:'Comarch',w:'03/2012 – 05/2015',p:[
+  'Worked across the full life cycle of EDI and Master Data Management systems in a 6-person team; acted as release manager.',
+  'Resolved database and application bottlenecks and supported junior developers.'],
+  s:'C# · .NET · SQL Server'},
+ {tag:'side project',cls:'sb',t:'TalentSync — event-driven integration',co:'Personal portfolio project · github.com/wcislom/TalentSync',w:'10/2026 – now',p:[
+  'Syncs candidates from an ATS (Teamtailor) to a CRM and a matching platform with delivery guarantees, observability and safe LLM use.',
+  'Transactional outbox, versioned events on Event Hubs, idempotent consumers, parking lot; anti-corruption layer with retries and circuit breaker.',
+  'LLM as a suggestion, never a decision: provider-agnostic IChatClient, PII masking, output validation, offline prompt evaluation incl. prompt injection.',
+  'Kubernetes with Helm, Angular fault-injection console, end-to-end OpenTelemetry, 12 ADRs, agentic issue-to-PR workflow.'],
+  s:'.NET 10 · Event Hubs · EF Core · Polly · OpenTelemetry · Helm · Angular'}];
+$('rel').innerHTML=R.map(j=>`<article class="job rv"><div class="jh"><span class="tag ${j.cls||''}">${esc(j.tag)}</span><span class="when">${esc(j.w)}</span></div><h3>${esc(j.t)}</h3><p class="co">${esc(j.co)}</p><ul>${j.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="stack">stack: ${esc(j.s)}</p></article>`).join('');
+
+// badges
+const shield=c=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="none" stroke="${c}" stroke-width="1.8"/><path d="M8 12l3 3 5-6" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const C=[['Microsoft','Azure Solutions Architect Expert',1],['AWS','Certified Cloud Practitioner',1],['Microsoft','Azure Fundamentals'],['Microsoft','MCSD: App Builder'],['Microsoft','MCSA: Web Applications'],['Microsoft','Specialist: HTML5 with JavaScript and CSS3'],['Microsoft','Certified Professional'],['Microsoft','MCTS: .NET Framework 4, Web Applications']];
+const T=[['Devstyle','DNA: Designing Next-Gen Architecture'],['Bottega','Domain-Driven Design Workshop'],['Devstyle','Modular Monolith: Architectural Patterns'],['Devstyle','Legacy Fighter: Refactoring & Tech Debt'],['Devstyle','DbMaster: High-Performance Databases'],['DevMentors','SOLIDne WebAPI'],['DevMentors','Modularny Monolit'],['DevMentors','Domain-Driven Design pragmatycznie'],['DevMentors','Mikroserwisy .NET'],['DevMentors','Messaging pragmatycznie'],['University of Łódź','M.Sc. IT · B.Eng. Applied IT · University Medal'],['Languages','English C1 · Polish native']];
+const bd=([s,n,k,w])=>`<div class="b${k?' top':''}${w?' wip':''}">${shield(w?'#fbbf24':'#4ade80')}<div><small>${k?'★ ':''}${esc(s)}</small><strong>${esc(n)}</strong></div></div>`;
+$('certs').innerHTML=C.map(bd).join('');$('train').innerHTML=T.map(bd).join('');
+
+// reveal + active link
+const rvs=[...document.querySelectorAll('.rv')];
+if(reduce||!('IntersectionObserver' in window))rvs.forEach(e=>e.classList.add('shown'));else{
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('shown');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+ rvs.forEach(e=>io.observe(e));}
+const links=[...$('links').children];
+const secs=[...document.querySelectorAll('section.sec')];
+const spy=()=>{let cur=secs[0].id;const line=innerHeight*0.35;
+ for(const x of secs){if(x.getBoundingClientRect().top<=line)cur=x.id}
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=secs[secs.length-1].id;
+ links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))};
+addEventListener('scroll',spy,{passive:true});addEventListener('resize',spy);spy();
+
+const cb=$('copy');
+cb.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('wcislom@gmail.com');cb.textContent='Copied ✓'}catch(e){cb.textContent='Select the address above'}setTimeout(()=>cb.textContent='Copy email',2000)});
+}
+</script>
+</body>
+</html>
