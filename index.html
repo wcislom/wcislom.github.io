@@ -267,7 +267,7 @@ const bro=new ResizeObserver(drawBranch);bro.observe($('pw'));drawBranch();
 
 // architecture map
 const A=[
- ['svc-architecture','Architecture',[['System design · microservices','production','8-service Azure system; AgTech platform'],['DDD · CQRS · Clean Architecture','production','AgTech microservices, calc engine'],['Event-driven integration','production','Service Bus events, outbox, idempotent consumers'],['ADRs · design reviews','production','defended the calc-engine design; 12 ADRs in TalentSync']]],
+ ['svc-architecture','Architecture',[['System design · microservices','production','Azure microservices system; AgTech platform'],['DDD · CQRS · Clean Architecture','production','AgTech microservices, calc engine'],['Event-driven integration','production','Service Bus events, outbox, idempotent consumers'],['ADRs · design reviews','production','defended the calc-engine design; 12 ADRs in TalentSync']]],
  ['svc-dotnet','.NET',[['C# / .NET 10','12 years','all .NET roles since 2012'],['ASP.NET Core (REST)','production','APIs, versioning, DI, async/await'],['EF Core · Dapper','production','migrations, hot-path SQL'],['Code generation tools','production','~30% less boilerplate at Sii']]],
  ['svc-node','Node.js / TS',[['TypeScript','since 2019','Angular, then backend services'],['Node.js · NestJS','since 2024','calc engine, import pipeline, identity service'],['Horizontal scaling','production','~5,000 products in ~40 s on Kubernetes pods'],['Excel import pipeline','production','6 related sheets, ~2,000 records/min']]],
  ['svc-ai','AI & LLM',[['Prompt evals','portfolio','versioned prompts evaluated offline'],['Prompt shield · guardrails','portfolio','injection tests, PII masking, output validation'],['Microsoft.Extensions.AI','portfolio','provider-agnostic IChatClient, Anthropic Claude'],['Agentic workflows','daily','Copilot story → plan → code → AI review; Claude Code']]],
@@ -293,7 +293,7 @@ svcs.forEach(b=>b.addEventListener('click',()=>{sel=+b.dataset.i;show()}));show(
 // release notes
 const R=[
  {tag:'v4 · current',cls:'cur',t:'Senior Software Developer',co:'Accenture Poland · client: global FMCG company',w:'03/2024 – now',p:[
-  'Designed a distributed calculation engine: a horizontally scaled TypeScript/NestJS microservice (Clean Architecture) on Kubernetes, one of 8 in an Azure-based system; documented key decisions and defended the design in a review with the solution architect.',
+  'Designed a distributed calculation engine: a horizontally scaled TypeScript/NestJS microservice (Clean Architecture) on Kubernetes, part of an Azure-based microservices system; documented key decisions and defended the design in a review with the solution architect.',
   'The engine values ~5,000 products in ~40 seconds against a 1-minute SLA by parallelizing across pods, driven by a hand-rolled process manager with built-in error handling.',
   'Built a Node.js import pipeline for pricing models (Excel, 6 related sheets) publishing events via Azure Service Bus; ~2,000 records per minute on one node.',
   'Built an identity microservice integrated with Ping Identity SSO (OAuth 2.0/JWT); managed identities everywhere, no stored secrets.',
