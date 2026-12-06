@@ -32,12 +32,14 @@ html{scroll-padding-top:70px;scroll-behavior:smooth}
 .prompt{flex:none;font:600 15px "IBM Plex Mono",monospace}.prompt b{color:var(--g);font-weight:600}
 .links{display:flex;gap:4px 18px;margin-left:auto}
 .links a{flex:none;font:14px "IBM Plex Mono",monospace;color:var(--mute);text-decoration:none;padding:6px 2px;border-bottom:2px solid transparent}
+.links a.play{color:var(--a);border:1px solid #5b4a17;border-radius:4px;padding:6px 10px}
+.links a.play:hover{background:rgba(251,191,36,.1);color:var(--a)}
 .links a:hover,.links a.on{color:var(--ink);border-color:var(--g)}
 @media(min-width:900px){.nav{position:sticky;top:0}}
 </style>
 <nav class="nav"><div class="wrap">
  <span class="prompt"><b>michal@prod</b>:~$</span>
- <div class="links" id="links"><a href="#top">/about</a><a href="#map">/architecture</a><a href="#releases">/releases</a><a href="#certifications">/certs</a><a href="#training">/training</a><a href="#contact">/contact</a></div>
+ <div class="links" id="links"><a href="#top">/about</a><a href="#map">/architecture</a><a href="#releases">/releases</a><a href="#certifications">/certs</a><a href="#training">/training</a><a href="#contact">/contact</a><a class="play" href="quest.html">▶ play.exe</a></div>
 </div></nav>
 
 <style>
@@ -231,12 +233,15 @@ footer{padding:28px 0 40px;color:#6c737a;font-size:13px;border-top:1px solid var
  <div class="term rv">
   <p><span class="c">$</span> cat contact.txt</p>
   <p class="o">email&nbsp;&nbsp;&nbsp;&nbsp;wcislom@gmail.com</p>
+  <p class="o">phone&nbsp;&nbsp;&nbsp;&nbsp;<a href="tel:+48514834486">+48 514 834 486</a></p>
   <p class="o">linkedin <a href="https://www.linkedin.com/in/programistamichalwcislo">in/programistamichalwcislo</a></p>
   <p class="o">github&nbsp;&nbsp;&nbsp;<a href="https://github.com/wcislom">github.com/wcislom</a></p>
   <p><span class="c">$</span> <span class="caret"></span></p>
   <div class="act">
    <button class="btn" id="copy" type="button">Copy email</button>
+   <a class="btn o" href="tel:+48514834486">Call me</a>
    <a class="btn o" href="https://www.linkedin.com/in/programistamichalwcislo">Message on LinkedIn</a>
+   <a class="btn o" href="quest.html">▶ Play my CV as a game</a>
   </div>
  </div>
 </div></section>
@@ -338,7 +343,8 @@ const spy=()=>{let cur=secs[0].id;const line=innerHeight*0.35;
 addEventListener('scroll',spy,{passive:true});addEventListener('resize',spy);spy();
 
 const cb=$('copy');
-cb.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('wcislom@gmail.com');cb.textContent='Copied ✓'}catch(e){cb.textContent='Select the address above'}setTimeout(()=>cb.textContent='Copy email',2000)});
+const cp=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}};
+cb.addEventListener('click',async()=>{cb.textContent=(await cp('wcislom@gmail.com'))?'Copied ✓':'wcislom@gmail.com';setTimeout(()=>cb.textContent='Copy email',2500)});
 }
 </script>
 </body>

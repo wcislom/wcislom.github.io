@@ -94,8 +94,7 @@ html{scroll-padding-top:72px}
     <p class="loc">Łódź Voivodeship, Poland · remote / hybrid</p>
     <div class="btnrow">
      <a class="start px" href="#contact"><span class="blink">▶</span> CONTACT ME</a>
-     <a class="start alt px" href="https://www.linkedin.com/in/programistamichalwcislo">LINKEDIN</a>
-     <a class="start alt px" href="https://github.com/wcislom">GITHUB</a>
+     <a class="start alt px" href="./">&gt;_ GO TO PROD</a>
     </div>
    </div>
   </div>
@@ -235,9 +234,10 @@ main{padding:28px 0 40px}
  <div class="wrap">
   <span class="px" style="color:var(--grn)">CONTINUE?</span>
   <h2>Ready for the next level</h2>
-  <p>Open to senior, lead and architect roles · remote / hybrid (Łódź Voivodeship)<br><span style="color:var(--yel)">wcislom@gmail.com</span></p>
+  <p>Open to senior, lead and architect roles · remote / hybrid (Łódź Voivodeship)<br><span style="color:var(--yel)">wcislom@gmail.com</span> · <a href="tel:+48514834486" style="color:var(--yel)">+48 514 834 486</a></p>
   <div class="btns">
    <button class="btn px" id="copy" type="button">COPY EMAIL</button>
+   <a class="btn o px" href="tel:+48514834486">CALL ME</a>
    <a class="btn o px" href="https://www.linkedin.com/in/programistamichalwcislo">LINKEDIN</a>
    <a class="btn o px" href="https://github.com/wcislom">GITHUB</a>
   </div>
@@ -383,7 +383,8 @@ const onScroll=()=>{const m=root.scrollHeight-innerHeight;pg.style.width=(m>0?Ma
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 
 const btn=document.getElementById('copy');
-btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('wcislom@gmail.com');btn.textContent='COPIED!'}catch(e){btn.textContent='SEE ADDRESS ↑'}setTimeout(()=>btn.textContent='COPY EMAIL',2000)});
+const cp=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}};
+btn.addEventListener('click',async()=>{btn.textContent=(await cp('wcislom@gmail.com'))?'COPIED!':'wcislom@gmail.com';setTimeout(()=>btn.textContent='COPY EMAIL',2500)});
 }
 </script>
 </body>
